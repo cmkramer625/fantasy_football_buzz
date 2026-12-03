@@ -1,0 +1,27 @@
+# Data manipulation
+pandas
+numpy
+scipy
+pyarrow
+
+# Data collection
+requests
+nflreadpy
+yahoo_oauth
+
+# Text analytics
+nltk
+textblob
+vaderSentiment
+afinn
+
+# Machine learning
+scikit-learn
+
+# Data visualization
+matplotlib
+seaborn
+
+# Jupyter notebooks
+jupyter
+ipykernel

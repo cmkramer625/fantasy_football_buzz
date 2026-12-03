@@ -1,0 +1,27 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Credentials
+.env
+.env.*
+oauth2.json
+credentials.json
+secrets/
+
+# Data and generated outputs
+data/
+nfl_output/
+reddit_output/
+yahoo_adp_output/
+
+# Private course materials
+references/
+
+# Temporary files
+*.log
+.DS_Store
