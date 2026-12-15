@@ -25,3 +25,6 @@ seaborn
 # Jupyter notebooks
 jupyter
 ipykernel
+
+# Excel workbook export
+openpyxl
