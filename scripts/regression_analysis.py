@@ -327,3 +327,35 @@ def source_estimability_assessment(data: pd.DataFrame) -> pd.DataFrame:
                 "estimable_from_existing_labels": bool(player_count >= 20 and source_shares[source_posts.gt(0)].nunique() >= 2),
             })
     return pd.DataFrame(rows)
+
+
+def standardized_ridge_coefficients(
+    development: pd.DataFrame,
+    model_name: str,
+    alpha: float,
+) -> pd.DataFrame:
+    development = prepare_regression_frame(development)
+    allowlist = tuple(
+        feature for feature in MODEL_SPECS[model_name]
+        if feature in development.columns
+        and feature != "position"
+    )
+    numeric_features = tuple(
+        feature for feature in allowlist
+        if feature in development.columns
+        and development[feature].notna().any()
+        and development[feature].nunique(dropna=True) > 1
+    )
+    pipeline = _model_pipeline(alpha, numeric_features)
+    pipeline.fit(development, development["finish_vs_adp"].astype(float))
+    ridge = pipeline.named_steps["ridge"]
+    preprocessor = pipeline.named_steps["preprocessor"]
+    names = list(preprocessor.get_feature_names_out())
+    coefficients = ridge.coef_
+    if len(names) != len(coefficients):
+        raise AssertionError("Coefficient names and values do not align.")
+    return pd.DataFrame({
+        "model": model_name,
+        "feature": names,
+        "standardized_coefficient": coefficients,
+    }).sort_values("standardized_coefficient", key=lambda values: values.abs(), ascending=False)

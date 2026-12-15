@@ -6,7 +6,7 @@
 
 Notebook 09 integrates frozen player-season features with ADP and NFL outcomes.
 Notebook 10 freezes the 2023–2024 methodology, evaluates 2024 once, and then
-evaluates actual 2025 holdout results once. The complete test suite passes 103
+evaluates actual 2025 holdout results once. The complete test suite passes 110
 tests.
 
 The ADP data is unverified retrospective snapshot data, because the available
@@ -145,7 +145,7 @@ Full suite command:
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Final result: 103 passed, 0 failed, 0 skipped.
+Final result: 110 passed, 0 failed, 0 skipped.
 
 Notebook execution:
 
@@ -190,3 +190,77 @@ used to refresh development decisions.
 | Both notebooks executed cleanly | PASS |
 | Private artifacts protected | PASS |
 | Formal FFB 00 acceptance | NOT APPLICABLE |
+
+## N. Primary regression remediation
+
+The existing L1 classification implementation remains preserved as secondary
+analysis. A separate supplemental freeze restores the original continuous
+`finish_vs_adp` regression authorization:
+
+- Supplemental freeze: `docs/Methodology_Freeze_Regression_09_10.json`
+- Canonical outcome: `canonical_adp_pos_rank - canonical_finish_pos_rank`
+- Canonical rank ties: average rank within season and position.
+- Development complete populations: 181 in 2023 and 173 in 2024.
+- 2025 complete population: 162; two no-outcome records excluded.
+- Primary development model: M2.
+- Primary Ridge alpha: 100.
+
+2024 regression validation:
+
+| Model | MAE | RMSE | R-squared | n |
+|---|---:|---:|---:|---:|
+| B0 | 10.849711 | 14.815727 | 0.000000 | 173 |
+| M0 | 10.155043 | 13.501140 | 0.169585 | 173 |
+| M1 | 10.151955 | 13.478334 | 0.172389 | 173 |
+| M2 | 10.135942 | 13.423061 | 0.179163 | 173 |
+| M3 | 10.138261 | 13.419379 | 0.179613 | 173 |
+| M4 | 10.114819 | 13.429373 | 0.178390 | 173 |
+
+2025 regression evaluation:
+
+| Model | MAE | RMSE | R-squared | n | MAE improvement vs M0 |
+|---|---:|---:|---:|---:|---:|
+| B0 | 9.376543 | 12.219192 | 0.000000 | 162 | -0.479805 |
+| M0 | 8.896738 | 11.034085 | 0.184568 | 162 | 0.000000 |
+| M1 | 8.949044 | 11.041502 | 0.183471 | 162 | -0.052306 |
+| M2 | 9.050146 | 11.165976 | 0.164958 | 162 | -0.153408 |
+| M3 | 9.049969 | 11.142942 | 0.168399 | 162 | -0.153232 |
+| M4 | 9.102698 | 11.193395 | 0.160852 | 162 | -0.205960 |
+
+The primary M2 model improves 2024 MAE over B0 and M0, but M0 has the lowest
+2025 MAE. No text-based model establishes incremental 2025 improvement.
+
+## O. Secondary classification benchmark
+
+The existing 2024 and 2025 classification artifacts remain unchanged.
+
+| Phase | Naive majority accuracy | Naive balanced accuracy | ADP-only accuracy | Text-plus-ADP accuracy |
+|---|---:|---:|---:|---:|
+| 2024 | 0.589595 | 0.500000 | 0.589595 | 0.589595 |
+| 2025 | 0.621951 | 0.500000 | 0.621951 | 0.603659 |
+
+The majority class in 2025 is `0`; this category includes strict ADP misses
+and exact rank matches because exact rank is not positive under the strict
+binary target. Exact rank remains a separate continuous outcome category.
+
+## P. ADP and missing-outcome remediation
+
+ADP provenance remains unresolved and conditional. The available API evidence
+does not establish exact historical snapshot timing. The 2026 pull date alone
+does not prove invalidity, but it cannot prove validity.
+
+Brandon Aiyuk and Joe Mixon are explicitly excluded from corrected supervised
+2025 regression because no regular-season NFL statistical outcome is available
+and public evidence supports season-long nonparticipation. Their prior sentinel
+was an initial technical integration fallback, not the corrected canonical
+outcome definition. Development aliases for Hollywood/Marquise Brown and
+Joshua/Josh Palmer were audited and matched stable Yahoo/NFL identities without
+duplicates.
+
+## Q. Source estimability
+
+- Coach: 19/181 in 2023 and 41/173 in 2024.
+- Fan: 69/181 in 2023 and 73/173 in 2024.
+- Reporter: 0/181 in 2023 and 0/173 in 2024.
+- M4 is exploratory and does not revise the source classifier.
+- Reporter effects are not estimable from development labels.

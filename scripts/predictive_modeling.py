@@ -11,7 +11,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegressionCV, LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, roc_auc_score
+from sklearn.metrics import accuracy_score, roc_auc_score, balanced_accuracy_score
 import warnings
 
 
@@ -32,6 +32,23 @@ FEATURE_COLUMNS = (
     "fan_vader_mean", "fan_sentiment_available_count",
 )
 ADP_FEATURE_COLUMNS = ("adp_preseason_pick",)
+
+
+def naive_majority_benchmark(
+    train: pd.DataFrame,
+    evaluation: pd.DataFrame,
+) -> dict[str, float | int]:
+    counts = train["beat_adp"].value_counts()
+    majority = int(counts.index[0])
+    actual = evaluation["beat_adp"].astype(int).to_numpy()
+    predicted = np.full(len(actual), majority, dtype=int)
+    return {
+        "majority_class": majority,
+        "majority_prevalence_train": float(counts.max() / len(train)),
+        "majority_prevalence_evaluation": float(pd.Series(actual).value_counts(normalize=True).max()),
+        "accuracy": float(accuracy_score(actual, predicted)),
+        "balanced_accuracy": float(balanced_accuracy_score(actual, predicted)),
+    }
 
 
 def freeze_feature_columns(extra_exclusions: Iterable[str] = ()) -> tuple[str, ...]:
@@ -102,6 +119,9 @@ def evaluate_split(
         "validation_n": len(validation),
         "accuracy": float(accuracy_score(y_validation, predictions)),
         "roc_auc": float(roc_auc_score(y_validation, probabilities)),
+        "balanced_accuracy": float(balanced_accuracy_score(y_validation, predictions)),
+        "predicted_labels": predictions.astype(int).tolist(),
+        "actual_labels": y_validation.astype(int).tolist(),
     }
     classifier = pipeline.named_steps["classifier"]
     coefficients = pd.Series(
@@ -187,6 +207,9 @@ def evaluate_holdout(
         "holdout_n": len(holdout),
         "accuracy": float(accuracy_score(y_holdout, predictions)),
         "roc_auc": float(roc_auc_score(y_holdout, probabilities)),
+        "balanced_accuracy": float(balanced_accuracy_score(y_holdout, predictions)),
+        "predicted_labels": predictions.astype(int).tolist(),
+        "actual_labels": y_holdout.astype(int).tolist(),
         "selected_c": float(selected_c),
         "nonzero_coefficients": int(coefficients.ne(0).sum()),
         "coefficients": coefficients.to_dict(),

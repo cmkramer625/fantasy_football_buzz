@@ -1,6 +1,6 @@
 {
   "artifact_version": 1,
-  "status": "Final operational closeout manifest through Notebooks 07–08",
+  "status": "Final operational closeout manifest through Notebooks 09–10 remediation",
   "repository": "cmkramer625/fantasy_football_buzz",
   "branch": "data-exploration",
   "head_commit": "8c688da918a89d71253753124967ddfae3837373",
@@ -15,7 +15,7 @@
   "phase1_matcher_sha256": "bfa660169e437d9ef40dd1a7b14c3faef04e09744c0ab3c617902dd0e76cbb19",
   "phase3_matcher_sha256": "7da6073c9de7ab14d373750981cc4385237467f56fa8de7908b0bf95b98d3e1a",
   "notebook_sha256": "175dd67cbcd9c903ec22d9788ae2c8aabc53a9c9caed8ad3266d1a74b1120ae6",
-  "test_count": 103,
+  "test_count": 110,
   "sentiment_notebook_sha256": "055eb090476e4c38842d58eb8984092eaeb02b127fb27a0730474274ba89a642",
   "sentiment_module_sha256": "1a7fcb9a73f3c70bb8d76e48b03dace834e4b27f7b90e851e2dfbec785ff2b46",
   "sentiment_test_sha256": "9801d322a4e6fa16272f6ce98851915ea4fc0475a27e61b6ea82204bae864ab7",
@@ -174,7 +174,35 @@
       "data/holdout_output/player_season_integrated_2025.parquet"
     ],
     "test_command": ".venv/bin/python -m unittest discover -s tests -v",
-    "test_results": {"passed": 103, "failed": 0, "skipped": 0}
+    "test_results": {"passed": 110, "failed": 0, "skipped": 0}
+  },
+  "regression_remediation": {
+    "supplemental_freeze": "docs/Methodology_Freeze_Regression_09_10.json",
+    "primary_outcome": "canonical_adp_pos_rank - canonical_finish_pos_rank",
+    "tie_treatment": "average rank within season and position",
+    "adp_provenance": "unresolved historical proxy; exact temporal provenance cannot be established",
+    "complete_development_population": {"2023": 181, "2024": 173, "total": 354},
+    "2025_regression_population": 162,
+    "2025_excluded_missing_outcomes": 2,
+    "primary_model": "M2",
+    "primary_alpha": 100.0,
+    "2024_validation": {
+      "M0_MAE": 10.155043,
+      "M2_MAE": 10.135942,
+      "M3_MAE": 10.138261,
+      "M4_MAE": 10.114819
+    },
+    "2025_evaluation": {
+      "B0_MAE": 9.376543,
+      "M0_MAE": 8.896738,
+      "M1_MAE": 8.949044,
+      "M2_MAE": 9.050146,
+      "M3_MAE": 9.049969,
+      "M4_MAE": 9.102698
+    },
+    "private_predictions": "data/regression_output/2025_regression_predictions.parquet",
+    "aggregate_comparison": "data/regression_output/regression_model_comparison.csv",
+    "findings": "docs/FFB_09_10_Remediation_Findings.md"
   },
   "bootstrap_replicates": 2000,
   "bootstrap_random_state": 2021,

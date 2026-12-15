@@ -113,6 +113,7 @@ No 2025 holdout text or NFL outcomes are loaded by these notebooks.
 - [x] Data integration and ADP/outcome reconciliation completed
 - [x] Predictive modeling freeze and 2023–2024 validation completed
 - [x] Controlled 2025 holdout evaluation completed
+- [x] Continuous Ridge regression remediation and canonical rank outcomes completed
 - [ ] Document vectorization completed
 - [ ] Final report completed
 - [ ] Presentation completed
