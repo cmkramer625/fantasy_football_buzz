@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 from typing import Iterable, Mapping, Any
 
+import pandas as pd
 from afinn import Afinn
 from textblob import TextBlob
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
@@ -60,6 +61,61 @@ def sign_class(score: float | None) -> str:
     if score < 0:
         return "negative"
     return "neutral"
+
+
+def classification_agreement(
+    left: Iterable[Any],
+    right: Iterable[Any],
+) -> dict[str, int | float | None]:
+    """Compare labels on one shared set of rows with both labels available."""
+    left_values = list(left)
+    right_values = list(right)
+    if len(left_values) != len(right_values):
+        raise ValueError("Classification sequences must have equal lengths.")
+
+    comparable = [
+        (left_value, right_value)
+        for left_value, right_value in zip(left_values, right_values, strict=True)
+        if pd.notna(left_value)
+        and pd.notna(right_value)
+        and str(left_value).strip().lower() not in {"", "unavailable"}
+        and str(right_value).strip().lower() not in {"", "unavailable"}
+    ]
+    comparable_count = len(comparable)
+    agreement_count = sum(left_value == right_value for left_value, right_value in comparable)
+    return {
+        "agree": agreement_count,
+        "comparable_records": comparable_count,
+        "agreement_rate": agreement_count / comparable_count if comparable_count else None,
+    }
+
+
+def validate_season_windows(
+    records: pd.DataFrame,
+    windows: Mapping[int, tuple[str, str]],
+    season_column: str,
+    timestamp_column: str,
+) -> None:
+    """Require timestamps to follow the established season windows [start, end)."""
+    if season_column not in records or timestamp_column not in records:
+        raise KeyError(f"Expected columns {season_column!r} and {timestamp_column!r}.")
+
+    timestamps = pd.to_datetime(records[timestamp_column], utc=True, errors="coerce")
+    seasons = pd.to_numeric(records[season_column], errors="coerce")
+    invalid = timestamps.isna() | seasons.isna()
+    for season, (start_date, end_date) in windows.items():
+        season_mask = seasons.eq(season)
+        invalid |= season_mask & (
+            timestamps.lt(pd.Timestamp(start_date, tz="UTC"))
+            | timestamps.ge(pd.Timestamp(end_date, tz="UTC"))
+        )
+    invalid |= ~seasons.isin(windows.keys())
+    if invalid.any():
+        bad_rows = records.loc[invalid, [season_column, timestamp_column]].head(3).to_dict("records")
+        raise ValueError(
+            f"{int(invalid.sum())} records fall outside the established season windows "
+            f"or have invalid timestamps; examples: {bad_rows}"
+        )
 
 
 def score_text(text: str) -> dict[str, float | str | None]:
@@ -387,7 +443,6 @@ def pd_timestamp(created_utc: Any):
     if created_utc is None:
         return None
     try:
-        import pandas as pd
         return pd.to_datetime(created_utc, unit="s", utc=True)
     except (TypeError, ValueError):
         return None

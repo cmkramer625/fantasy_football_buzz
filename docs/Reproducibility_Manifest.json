@@ -15,10 +15,10 @@
   "phase1_matcher_sha256": "bfa660169e437d9ef40dd1a7b14c3faef04e09744c0ab3c617902dd0e76cbb19",
   "phase3_matcher_sha256": "7da6073c9de7ab14d373750981cc4385237467f56fa8de7908b0bf95b98d3e1a",
   "notebook_sha256": "175dd67cbcd9c903ec22d9788ae2c8aabc53a9c9caed8ad3266d1a74b1120ae6",
-  "test_count": 66,
-  "sentiment_notebook_sha256": "16afdad810a648d0c2ff8b34c71343221d94b787adc61aca6c97eebbb83722be",
-  "sentiment_module_sha256": "c3904b2cffd0deabf592f1b36fd6011d0390970e641b2967430a68d4df5679c9",
-  "sentiment_test_sha256": "91ee28e92ca4d6fdfcbea2675a5eb44bb7d5eb85ab6f63f934b7cacc5baee7c9",
+  "test_count": 69,
+  "sentiment_notebook_sha256": "055eb090476e4c38842d58eb8984092eaeb02b127fb27a0730474274ba89a642",
+  "sentiment_module_sha256": "1a7fcb9a73f3c70bb8d76e48b03dace834e4b27f7b90e851e2dfbec785ff2b46",
+  "sentiment_test_sha256": "9801d322a4e6fa16272f6ce98851915ea4fc0475a27e61b6ea82204bae864ab7",
   "sentiment_population": {
     "development_seasons": [2023, 2024],
     "reddit_posts": 47366,
@@ -27,7 +27,19 @@
     "accepted_occurrences": 33089,
     "targeted_sentiment_available": 18940,
     "targeted_sentiment_unavailable": 9617,
-    "diagnostic_records": 40
+    "diagnostic_records": 40,
+    "diagnostic_annotations_sha256": "44abc03ba71d4512b68ce164520556f859fbc9ddbc3e3d225e6624c20cb030ef",
+    "input_and_output_season_windows_validated": true,
+    "categorical_agreement_complete_cases": 18940,
+    "categorical_agreement_rates": {
+      "vader_textblob": 0.748786,
+      "vader_afinn": 0.882682,
+      "textblob_afinn": 0.742925
+    },
+    "season_windows_utc": {
+      "2023": ["2023-05-01 inclusive", "2023-09-07 exclusive"],
+      "2024": ["2024-05-01 inclusive", "2024-09-05 exclusive"]
+    }
   },
   "bootstrap_replicates": 2000,
   "bootstrap_random_state": 2021,

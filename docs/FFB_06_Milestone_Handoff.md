@@ -19,6 +19,12 @@ The clean notebook execution used the project `.venv` and `fantasy-football`
 Jupyter kernel. It loaded only 2023–2024 Reddit files and did not load 2025 data,
 NFL outcomes, or predictive labels.
 
+Every input Reddit timestamp and every output player-post timestamp passed the
+season-specific windows already established in Notebook 05: 2023-05-01 inclusive
+to 2023-09-07 exclusive, and 2024-05-01 inclusive to 2024-09-05 exclusive.
+The notebook raises an explicit error for invalid timestamps, unknown seasons, or
+records outside those windows.
+
 The upstream population reconciled exactly:
 
 | Measure | Count |
@@ -49,8 +55,9 @@ keys:
 
 ## Method Descriptive Results
 
-Comparable targeted observations include 18,940 records. Categorical counts,
-including unavailable as a separate status, are:
+All three methods scored 18,940 records; unavailable scores were kept distinct
+from neutral. The class table below reports the full player-post population
+(28,557) as its denominator:
 
 | Method | Positive | Negative | Neutral | Unavailable |
 |---|---:|---:|---:|---:|
@@ -58,14 +65,30 @@ including unavailable as a separate status, are:
 | TextBlob | 4,406 | 1,915 | 12,619 | 9,617 |
 | AFINN | 3,912 | 1,911 | 13,117 | 9,617 |
 
-Pearson correlations over complete targeted-score observations were:
+Correlations use the same 18,940 complete cases with all three scores available.
+Pearson correlations were:
 
 - VADER/TextBlob: 0.4781
 - VADER/AFINN: 0.7480
 - TextBlob/AFINN: 0.4665
 
-Spearman correlations are stored in the aggregate export alongside the Pearson
-correlations. Categorical agreement is descriptive only; scales and thresholds differ.
+Spearman correlations were:
+
+- VADER/TextBlob: 0.4173
+- VADER/AFINN: 0.7165
+- TextBlob/AFINN: 0.4096
+
+Corrected categorical agreement also uses only rows where both methods have
+available classifications. Each pair has n=18,940:
+
+| Pair | Agreement | Rate |
+|---|---:|---:|
+| VADER/TextBlob | 14,182 | 0.7488 |
+| VADER/AFINN | 16,718 | 0.8827 |
+| TextBlob/AFINN | 14,071 | 0.7429 |
+
+Agreement remains descriptive only; the methods have different scales and
+classification thresholds.
 
 VADER compound is retained as the provisional primary measure because it is
 course-aligned for social-media text and uses an explicit [-1, 1] compound scale.
@@ -85,17 +108,44 @@ method scores are averaged by segment. Unavailable segments remain missing.
 ## Diagnostic Review
 
 The executed diagnostic export contains 40 records drawn exclusively from 2023–
-2024. It includes 20 random records plus targeted categories and a small
-supplemental set. The review was AI-assisted by the GitHub Copilot AI assistant,
-not human-only ground truth or independent statistical validation.
+2024: 20 seeded random cases, targeted cases for uncertain attribution, title-only
+posts, negation, injury language, method disagreement, and irony/sarcasm, plus
+supplemental records. The record-specific source review is AI-assisted by the
+GitHub Copilot AI assistant; no human review or independent ground truth is claimed.
+The assistant assessed source context and player attribution before comparing
+individual method outputs where practical. The annotations were not generated
+from VADER, TextBlob, AFINN, or matcher attribution classifications.
 
-The categories cover random development records, uncertain attribution, title-only
-posts, negation, injury language, and method disagreement. Generic polarity is
-explicitly not equated with fantasy outlook.
+Representative findings:
+
+- **Success:** A headline reporting continued team commitment to Joe Mixon receives
+  positive VADER/AFINN language scores, consistent with a plausible role-security
+  implication.
+- **Failure:** A post clearly expresses low expectations for Kenneth Walker, while
+  all three targeted classifications are positive or neutral.
+- **Failure:** A sarcastic sentence praises a player's size while comparing him
+  with Kyler Murray. Kyler is only an analogy; the sentiment belongs to Deuce
+  Vaughn, so the extracted player attribution is wrong.
+- **Mixed interpretation:** A Tyjae Spears injury report contrasts a narrow
+  reassuring statement about knee stability with severe arthritis and ACL
+  information. TextBlob turns positive on the local negation; that is not the
+  overall fantasy outlook.
+- **Context limitation:** A sentence says another player will back up Breece Hall
+  after Hall recovers. The adverse backup-role wording describes the teammate, not
+  Hall.
+
+These are diagnostic examples, not estimates of population accuracy. Generic
+emotional polarity is not equated with fantasy outlook.
 
 The private review file is:
 
 - `data/sentiment_output/diagnostic_review_40.csv`
+- `data/sentiment_output/diagnostic_review_annotations.csv`
+
+The review CSV contains private Reddit source text; both files are Git-ignored.
+The annotation sidecar contains record-specific judgments and is required to
+reproduce the qualitative review in a local execution. No source examples or
+individual annotations are saved in the tracked notebook outputs.
 
 ## Exports
 
@@ -122,18 +172,19 @@ Figures:
 - `docs/figures/sentiment_06/class_proportions.png`
 - `docs/figures/sentiment_06/selected_player_weekly_vader.png`
 
-The `data/` and `references/` directories remain Git-ignored. The private export
-does not include raw original title/body/source text, only the targeted context
-evaluated by the methods. Its post URL and flair fields remain in the in-memory
-contract but are omitted from the exported CSV/Parquet if future privacy settings
-require that behavior.
+The `data/` and `references/` directories remain Git-ignored. The private
+player-post export contains the evaluated targeted context plus post URL and flair,
+but not the full original title or body. Keep these local artifacts private; omit
+URL/flair/context fields before any future sharing if required by privacy review.
 
 ## Tests
 
-The final unittest discovery run passed 66 tests, including 9 new sentiment tests.
+The final unittest discovery run passed 69 tests, including 12 focused sentiment
+tests.
 The tests cover basic and empty scoring, score ranges, negation and punctuation,
 single- and multi-player context, shared-sentence uncertainty, title-only posts,
-deduplication, unique keys, and 2023–2024 season guards.
+deduplication, unique keys, 2023–2024 season guards, strict timestamp windows,
+paired available-classification agreement, and explicit empty comparison handling.
 
 ## Holdout and Limitations
 

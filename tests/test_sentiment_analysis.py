@@ -1,12 +1,16 @@
 import math
 import unittest
 
+import pandas as pd
+
 from scripts.sentiment_analysis import (
     aggregate_segment_scores,
     build_sentiment_dataset,
+    classification_agreement,
     extract_player_targeted_context,
     minimize_sentiment_text,
     score_text,
+    validate_season_windows,
 )
 
 
@@ -93,6 +97,37 @@ class SentimentAnalysisTests(unittest.TestCase):
         first = aggregate_segment_scores(["Good player.", "Great player."])
         second = aggregate_segment_scores(["Good player.", "Great player."])
         self.assertEqual(first["vader_compound"], second["vader_compound"])
+
+    def test_classification_agreement_excludes_unavailable_from_both_counts(self):
+        result = classification_agreement(
+            ["positive", "negative", "unavailable", None, "neutral", " "],
+            ["positive", "positive", "neutral", "negative", "neutral", "positive"],
+        )
+        self.assertEqual(result["agree"], 2)
+        self.assertEqual(result["comparable_records"], 3)
+        self.assertAlmostEqual(result["agreement_rate"], 2 / 3)
+        self.assertGreaterEqual(result["agreement_rate"], 0)
+        self.assertLessEqual(result["agreement_rate"], 1)
+
+    def test_classification_agreement_empty_population_is_explicit(self):
+        result = classification_agreement(["unavailable", None], [None, "unavailable"])
+        self.assertEqual(result["agree"], 0)
+        self.assertEqual(result["comparable_records"], 0)
+        self.assertIsNone(result["agreement_rate"])
+
+    def test_season_window_validation_uses_inclusive_start_exclusive_end(self):
+        windows = {2023: ("2023-05-01", "2023-09-07")}
+        valid = pd.DataFrame({
+            "season": [2023, 2023],
+            "timestamp": ["2023-05-01T00:00:00Z", "2023-09-06T23:59:59Z"],
+        })
+        validate_season_windows(valid, windows, "season", "timestamp")
+        invalid = pd.DataFrame({
+            "season": [2023],
+            "timestamp": ["2023-09-07T00:00:00Z"],
+        })
+        with self.assertRaises(ValueError):
+            validate_season_windows(invalid, windows, "season", "timestamp")
 
     def test_unique_keys_and_development_season_guard(self):
         pair = {
