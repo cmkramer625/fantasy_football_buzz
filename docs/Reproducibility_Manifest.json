@@ -1,9 +1,9 @@
 {
   "artifact_version": 1,
-  "status": "Final operational closeout manifest through Notebook 06",
+  "status": "Final operational closeout manifest through Notebooks 07–08",
   "repository": "cmkramer625/fantasy_football_buzz",
   "branch": "data-exploration",
-  "head_commit": "3b26442d545025eeeea734bfe9bd08fe8e531f0f",
+  "head_commit": "02f45277f47054b1c90159a058cf0e6ff87efd5d",
   "python_version": "3.13.8",
   "kernel_display_name": "Python 3.13 (Fantasy Football)",
   "freeze_location": "data/manual_validation/player_matching_fresh_validation_v1_v3",
@@ -15,7 +15,7 @@
   "phase1_matcher_sha256": "bfa660169e437d9ef40dd1a7b14c3faef04e09744c0ab3c617902dd0e76cbb19",
   "phase3_matcher_sha256": "7da6073c9de7ab14d373750981cc4385237467f56fa8de7908b0bf95b98d3e1a",
   "notebook_sha256": "175dd67cbcd9c903ec22d9788ae2c8aabc53a9c9caed8ad3266d1a74b1120ae6",
-  "test_count": 69,
+  "test_count": 91,
   "sentiment_notebook_sha256": "055eb090476e4c38842d58eb8984092eaeb02b127fb27a0730474274ba89a642",
   "sentiment_module_sha256": "1a7fcb9a73f3c70bb8d76e48b03dace834e4b27f7b90e851e2dfbec785ff2b46",
   "sentiment_test_sha256": "9801d322a4e6fa16272f6ce98851915ea4fc0475a27e61b6ea82204bae864ab7",
@@ -41,6 +41,90 @@
       "2024": ["2024-05-01 inclusive", "2024-09-05 exclusive"]
     }
   },
+  "notebook_07_08": {
+    "status": "Executed and reconciled; safe Git integration in progress",
+    "starting_commit": "02f45277f47054b1c90159a058cf0e6ff87efd5d",
+    "development_seasons": [2023, 2024],
+    "kernel_display_name": "Python 3.13 (Fantasy Football)",
+    "python_version": "3.13.8",
+    "notebooks": [
+      "notebooks/07_Source_Classification.ipynb",
+      "notebooks/08_Player_Season_Feature_Engineering.ipynb"
+    ],
+    "execution_order": [7, 8],
+    "inputs": {
+      "player_post_sentiment": "data/sentiment_output/player_post_sentiment_2023_2024.parquet",
+      "reddit_posts": [
+        "reddit_output/DynastyFF_posts_2023-05-01_2023-09-07.csv",
+        "reddit_output/fantasyfootball_posts_2023-05-01_2023-09-07.csv",
+        "reddit_output/DynastyFF_posts_2024-05-01_2024-09-05.csv",
+        "reddit_output/fantasyfootball_posts_2024-05-01_2024-09-05.csv"
+      ],
+      "eligible_yahoo_adp": [
+        "yahoo_adp_output/adp_2023_*.csv",
+        "yahoo_adp_output/adp_2024_*.csv"
+      ]
+    },
+    "keys": {
+      "player_post": ["season", "subreddit", "reddit_post_id", "yahoo_player_id"],
+      "player_season": ["season", "yahoo_player_id"]
+    },
+    "population": {
+      "reddit_posts": 47366,
+      "reconstructed_matcher_player_posts": 28557,
+      "sentiment_player_posts": 28557,
+      "exact_player_post_key_match": true,
+      "matcher_occurrences": 33089,
+      "sentiment_available": 18940,
+      "sentiment_unavailable": 9617,
+      "classified_player_posts": 28557,
+      "eligible_player_seasons": 354,
+      "eligible_by_season": {"2023": 181, "2024": 173},
+      "feature_rows": 354,
+      "feature_columns": 34,
+      "player_seasons_with_zero_detected_posts": 0
+    },
+    "source_classification": {
+      "rule_version": "source-rules-v1",
+      "categories": {
+        "coach": 107,
+        "reporter": 0,
+        "fan": 216,
+        "other": 33,
+        "mixed": 0,
+        "unknown": 28201
+      },
+      "review_sample_records": 40,
+      "review_assistance": "AI-assisted qualitative review; not independent human ground truth",
+      "private_outputs": [
+        "data/source_output/player_post_source_2023_2024.parquet",
+        "data/source_output/player_post_source_2023_2024.csv",
+        "data/source_output/source_classification_review_40.csv"
+      ]
+    },
+    "feature_schema": "docs/Player_Season_Feature_Dictionary.json",
+    "private_feature_outputs": [
+      "data/feature_output/player_season_features_2023_2024.parquet",
+      "data/feature_output/player_season_features_2023_2024.csv"
+    ],
+    "aggregate_figures": [
+      "docs/figures/source_07/source_category_distribution.png",
+      "docs/figures/source_07/source_category_by_season.png",
+      "docs/figures/features_08/post_count_distribution.png",
+      "docs/figures/features_08/sentiment_coverage_distribution.png",
+      "docs/figures/features_08/source_feature_coverage.png",
+      "docs/figures/features_08/late_preseason_share_distribution.png"
+    ],
+    "test_command": ".venv/bin/python -m unittest discover -s tests -v",
+    "test_results": {"passed": 91, "failed": 0, "skipped": 0},
+    "holdout_protection": {
+      "2025_data_loaded": false,
+      "outcomes_loaded": false,
+      "development_season_guard": [2023, 2024],
+      "earlier_structural_inspection_disclosure_preserved": true
+    },
+    "data_protection": "Row-level posts and player-season outputs remain under ignored data/; notebooks retain aggregate-only outputs."
+  },
   "bootstrap_replicates": 2000,
   "bootstrap_random_state": 2021,
   "production_equivalence": {
@@ -62,7 +146,7 @@
     "2025 holdout text",
     "NFL outcomes",
     "matcher tuning against fresh results",
-    "commit",
-    "push"
+    "Notebook 09 outcome integration",
+    "Notebook 10 predictive modeling"
   ]
 }

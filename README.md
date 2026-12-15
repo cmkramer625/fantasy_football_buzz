@@ -56,6 +56,35 @@ whether it originates from coaches, reporters, or fans?
 - reddit_explore.py - Reddit data exploration
 - yahoo_adp_explore.py - Yahoo ADP exploration
 
+## Source Classification and Player-Season Features
+
+Notebooks 07–08 complete source attribution and preseason feature aggregation
+for development seasons 2023–2024. Notebook 07 consumes the frozen Notebook 06
+player-post sentiment output, checks exact keys against the frozen matcher,
+and produces conservative Coach, Reporter, Fan, Other, Mixed, and Unknown
+source labels. Notebook 08 left-joins these records to all 354 Yahoo-eligible
+player-seasons and creates a 34-column feature table.
+
+Run from the repository root with the `fantasy-football` kernel:
+
+```bash
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace \
+  --ExecutePreprocessor.kernel_name=fantasy-football \
+  notebooks/07_Source_Classification.ipynb
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace \
+  --ExecutePreprocessor.kernel_name=fantasy-football \
+  notebooks/08_Player_Season_Feature_Engineering.ipynb
+```
+
+Private player-post and player-season outputs are written under ignored
+`data/source_output/` and `data/feature_output/`. The public feature interface
+and data dictionary are documented in
+[Notebook 08 feature interface](./docs/Notebook_08_Player_Season_Feature_Interface.md)
+and [the feature dictionary](./docs/Player_Season_Feature_Dictionary.json).
+The development source distribution and limitations are documented in
+[Notebook 07 source interface](./docs/Notebook_07_Source_Classification_Interface.md).
+No 2025 holdout text or NFL outcomes are loaded by these notebooks.
+
 ## Development Guidelines
 
 - Preserve original raw data.
@@ -79,6 +108,8 @@ whether it originates from coaches, reporters, or fans?
 - [ ] Exploratory data analysis completed
 - [ ] Text preprocessing completed
 - [x] Sentiment analysis completed
+- [x] Source classification completed (development only)
+- [x] Player-season feature engineering completed (development only)
 - [ ] Document vectorization completed
 - [ ] Predictive modeling completed
 - [ ] Final report completed
