@@ -3,7 +3,7 @@
   "status": "Final operational closeout manifest through Notebooks 09–10 remediation",
   "repository": "cmkramer625/fantasy_football_buzz",
   "branch": "data-exploration",
-  "head_commit": "5914042",
+  "head_commit": "6b79a9dba96c3c0845233004c4f495e14950adde",
   "python_version": "3.13.8",
   "kernel_display_name": "Python 3.13 (Fantasy Football)",
   "freeze_location": "data/manual_validation/player_matching_fresh_validation_v1_v3",
