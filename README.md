@@ -110,7 +110,9 @@ No 2025 holdout text or NFL outcomes are loaded by these notebooks.
 - [x] Sentiment analysis completed
 - [x] Source classification completed (development only)
 - [x] Player-season feature engineering completed (development only)
+- [x] Data integration and ADP/outcome reconciliation completed
+- [x] Predictive modeling freeze and 2023–2024 validation completed
+- [x] Controlled 2025 holdout evaluation completed
 - [ ] Document vectorization completed
-- [ ] Predictive modeling completed
 - [ ] Final report completed
 - [ ] Presentation completed

@@ -336,8 +336,10 @@ def build_sentiment_dataset(
     player_post_matches: Iterable[Mapping[str, Any]],
     occurrences: Iterable[Mapping[str, Any]],
     post_lookup: Iterable[Mapping[str, Any]],
+    allowed_seasons: Iterable[int] = (2023, 2024),
 ) -> list[dict[str, Any]]:
     """Build one deterministic sentiment record per accepted player-post key."""
+    allowed_seasons = tuple(int(season) for season in allowed_seasons)
     pairs = list(player_post_matches)
     occurrence_rows = list(occurrences)
     occurrence_by_key: defaultdict[tuple[Any, ...], list[dict[str, Any]]] = defaultdict(list)
@@ -366,8 +368,11 @@ def build_sentiment_dataset(
     output: list[dict[str, Any]] = []
     for pair in pairs:
         season = int(pair["season"])
-        if season not in (2023, 2024):
-            raise ValueError("Notebook 06 accepts development seasons 2023 and 2024 only.")
+        if season not in allowed_seasons:
+            raise ValueError(
+                f"Sentiment processing does not permit holdout or unknown season {season}; "
+                f"allowed seasons: {allowed_seasons}."
+            )
         subreddit = str(pair["subreddit"])
         post_id = str(pair["reddit_post_id"])
         player_id = str(pair["yahoo_player_id"])

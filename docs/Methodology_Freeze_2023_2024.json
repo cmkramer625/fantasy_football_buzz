@@ -1,0 +1,117 @@
+{
+  "freeze_version": "ffb-09-10-v1",
+  "status": "Frozen development methodology; 2025 holdout eligible only after this artifact exists",
+  "holdout_season": 2025,
+  "random_state": 2021,
+  "artifact_sha256": {
+    "scripts/outcome_integration.py": "7579844f01834447ac8e466b29c26839974a84b97389a02031d5ea1fa04a9e9a",
+    "scripts/predictive_modeling.py": "3a45c5a7a6b8eca37a60bcf2f9f981e7610f4707410c0216c9ddabb0a4b3c209",
+    "scripts/holdout_processing.py": "92a5a36d2882bc772a801a6aa49c4369fbd649d336474103e9eb417bdf6b4564",
+    "notebooks/09_Data_Integration.ipynb": "1e9acaca7a440c7e5aedbfb9988eb144c38b9d2813bcf736dbcad3b9e712e1d1",
+    "notebooks/10_Predictive_Modeling.ipynb": "10baa62ff43dfb4e06ec78eee165b73f269711d2379303339b43d0bd2bfa9ddc"
+  },
+  "development_split": {
+    "train_seasons": [2023],
+    "validation_season": [2024],
+    "train_rows": 181,
+    "validation_rows": 173
+  },
+  "outcome": {
+    "definition": "finish_pos_rank < adp_preseason_rank",
+    "name": "beat_adp",
+    "finish_source": "nfl_output/season_ppr_{season}.csv",
+    "adp_source_field": "da_preseason_average_pick",
+    "adp_rank_method": "rank(min) within preseason position",
+    "finish_rank_source": "nfl_output finish_pos_rank",
+    "positive_class": 1,
+    "negative_class": 0,
+    "development_counts": {"0": 215, "1": 139}
+  },
+  "adp_provenance": {
+    "status": "unverified_retrospective_pull",
+    "observed_pull_dates": ["2026-10-28"],
+    "methodological_implication": "No claim is made that any ADP value is a verified historical preseason snapshot.",
+    "must_be_disclosed": true
+  },
+  "text_features": {
+    "source": "data/feature_output/player_season_features_2023_2024.parquet",
+    "candidate_count": 30,
+    "columns": [
+      "post_count", "log_post_count", "has_discussion", "player_mention_count",
+      "vader_mean", "positive_sentiment_share", "negative_sentiment_share",
+      "neutral_sentiment_share", "sentiment_available_count", "sentiment_coverage",
+      "late_preseason_post_count", "late_preseason_post_share",
+      "coach_post_count", "coach_post_share",
+      "reporter_post_count", "reporter_post_share",
+      "fan_post_count", "fan_post_share",
+      "other_post_count", "other_post_share",
+      "mixed_post_count", "mixed_post_share",
+      "unknown_post_count", "unknown_post_share",
+      "coach_vader_mean", "coach_sentiment_available_count",
+      "reporter_vader_mean", "reporter_sentiment_available_count",
+      "fan_vader_mean", "fan_sentiment_available_count"
+    ]
+  },
+  "baseline_features": ["adp_preseason_pick"],
+  "preprocessing": {
+    "training_only_median_imputation": true,
+    "training_only_standard_scaling": true,
+    "training_only_constant_or_missing_feature_removal": true,
+    "no_validation_or_holdout_fitting": true
+  },
+  "model": {
+    "family": "L1-regularized logistic regression",
+    "solver": "liblinear",
+    "candidate_C": [0.001, 0.01, 0.1, 1.0, 10.0],
+    "cross_validation": "5-fold training-only CV",
+    "cv_scoring": "roc_auc",
+    "adp_selected_C": 1.0,
+    "text_plus_adp_selected_C": 0.1
+  },
+  "development_validation": {
+    "adp_only": {
+      "accuracy": 0.5895953757225434,
+      "roc_auc": 0.6055647611157139,
+      "nonzero_coefficients": 1
+    },
+    "text_plus_adp": {
+      "accuracy": 0.5895953757225434,
+      "roc_auc": 0.6055647611157139,
+      "nonzero_coefficients": 1
+    }
+  },
+  "holdout_gates": {
+    "development_validation_complete": true,
+    "2025_not_used_for_feature_selection": true,
+    "2025_not_used_for_C_selection": true,
+    "2025_may_be_loaded_only_for_final_evaluation": true,
+    "holdout_record_must_not_be_split_or_tuned": true
+  },
+  "holdout_process": {
+    "refit_population": [2023, 2024],
+    "holdout_season": [2025],
+    "baseline_fixed_C": 1.0,
+    "text_plus_adp_fixed_C": 0.1,
+    "metrics": ["accuracy", "roc_auc"]
+  },
+  "controlled_2025_holdout": {
+    "status": "evaluated once after freeze",
+    "eligible_player_seasons": 164,
+    "matched_player_post_records": 16096,
+    "beat_adp": {"0": 102, "1": 62},
+    "no_regular_season_nfl_stats": 2,
+    "adp_only": {
+      "accuracy": 0.6219512195121951,
+      "roc_auc": 0.568785578747628,
+      "selected_C": 1.0,
+      "nonzero_coefficients": 1
+    },
+    "text_plus_adp": {
+      "accuracy": 0.6036585365853659,
+      "roc_auc": 0.577482605945604,
+      "selected_C": 0.1,
+      "nonzero_coefficients": 5
+    },
+    "interpretation": "Text-plus-ADP increased ROC AUC by 0.008697 but reduced accuracy by 0.018293; neither result establishes predictive causation."
+  }
+}

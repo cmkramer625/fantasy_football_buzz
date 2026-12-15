@@ -15,7 +15,7 @@
   "phase1_matcher_sha256": "bfa660169e437d9ef40dd1a7b14c3faef04e09744c0ab3c617902dd0e76cbb19",
   "phase3_matcher_sha256": "7da6073c9de7ab14d373750981cc4385237467f56fa8de7908b0bf95b98d3e1a",
   "notebook_sha256": "175dd67cbcd9c903ec22d9788ae2c8aabc53a9c9caed8ad3266d1a74b1120ae6",
-  "test_count": 91,
+  "test_count": 103,
   "sentiment_notebook_sha256": "055eb090476e4c38842d58eb8984092eaeb02b127fb27a0730474274ba89a642",
   "sentiment_module_sha256": "1a7fcb9a73f3c70bb8d76e48b03dace834e4b27f7b90e851e2dfbec785ff2b46",
   "sentiment_test_sha256": "9801d322a4e6fa16272f6ce98851915ea4fc0475a27e61b6ea82204bae864ab7",
@@ -130,6 +130,51 @@
       "earlier_structural_inspection_disclosure_preserved": true
     },
     "data_protection": "Row-level posts and player-season outputs remain under ignored data/; notebooks retain aggregate-only outputs."
+  },
+  "notebook_09_10": {
+    "freeze_artifact": "docs/Methodology_Freeze_2023_2024.json",
+    "freeze_status": "2023–2024 methodology frozen before 2025 processing",
+    "notebooks": [
+      "notebooks/09_Data_Integration.ipynb",
+      "notebooks/10_Predictive_Modeling.ipynb"
+    ],
+    "adp_provenance": "unverified_retrospective_pull; available pull date 2026-10-28",
+    "development_population": {
+      "player_seasons": 354,
+      "2023": 181,
+      "2024": 173,
+      "beat_adp": 139,
+      "missed_adp": 215
+    },
+    "model": {
+      "family": "L1 logistic regression",
+      "train": 2023,
+      "validation": 2024,
+      "cv": "training-only 5-fold ROC AUC",
+      "candidate_C": [0.001, 0.01, 0.1, 1.0, 10.0]
+    },
+    "development_validation": {
+      "adp_only": {"accuracy": 0.5895953757225434, "roc_auc": 0.6055647611157139, "C": 1.0},
+      "text_plus_adp": {"accuracy": 0.5895953757225434, "roc_auc": 0.6055647611157139, "C": 0.1}
+    },
+    "holdout": {
+      "season": 2025,
+      "eligible_player_seasons": 164,
+      "matched_player_post_records": 16096,
+      "beat_adp": 62,
+      "missed_adp": 102,
+      "no_regular_season_nfl_stats": 2,
+      "adp_only": {"accuracy": 0.6219512195121951, "roc_auc": 0.568785578747628, "C": 1.0},
+      "text_plus_adp": {"accuracy": 0.6036585365853659, "roc_auc": 0.577482605945604, "C": 0.1}
+    },
+    "private_outputs": [
+      "data/integration_output/player_season_integrated_2023_2024.parquet",
+      "data/holdout_output/player_post_sentiment_2025.parquet",
+      "data/holdout_output/player_season_features_2025.parquet",
+      "data/holdout_output/player_season_integrated_2025.parquet"
+    ],
+    "test_command": ".venv/bin/python -m unittest discover -s tests -v",
+    "test_results": {"passed": 103, "failed": 0, "skipped": 0}
   },
   "bootstrap_replicates": 2000,
   "bootstrap_random_state": 2021,
