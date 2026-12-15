@@ -18,6 +18,8 @@ preseason ADP provenance. No 2025 value was used for feature or C selection.
 - Repository: `cmkramer625/fantasy_football_buzz`
 - Branch: `data-exploration`
 - Starting accepted HEAD: `e0edf0c`
+- Remediation freeze commit: `476f485`
+- Remediation implementation commit: `5914042`
 - Final implementation commit and push: recorded in Git history and remote closeout.
 - Preserved unrelated changes: Notebook 05 modification and `.vscode/`.
 - Accepted Notebooks 00–08 remain frozen subject to material defects.
