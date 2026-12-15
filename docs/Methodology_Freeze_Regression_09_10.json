@@ -1,0 +1,117 @@
+{
+  "freeze_version": "ffb-09-10-regression-v1",
+  "freeze_timestamp": "2026-12-15",
+  "status": "Supplemental primary regression freeze; freeze created before 2025 regression evaluation",
+  "relationship_to_original": "Restores the original FFB 00 continuous regression authorization superseding classification as the primary analysis.",
+  "original_freeze": "docs/Methodology_Freeze_2023_2024.json",
+  "original_classification_commit": "8f2d1f75e7923d10c308e632f492cfec2e7f01ac",
+  "prior_2025_exposure": {
+    "initial_adp_and_nfl_file_heads_inspected": true,
+    "classification_holdout_observed": true,
+    "classification_results_observed": true,
+    "2025_feature_distributions_used_for_regression_selection": false,
+    "2025_outcomes_used_for_regression_selection": false,
+    "complete_statistical_independence_restored": false
+  },
+  "heldout_execution_history": [
+    "Initial holdout integration could not reconcile all 2025 eligible names.",
+    "The holdout rerun used a temporary zero-production/no-stat sentinel for two records.",
+    "The supplemental regression definition retains missing outcomes as missing and excludes only those records from supervised regression.",
+    "The 2025 classification holdout results are historical exploratory artifacts and are not recomputed as the primary regression model."
+  ],
+  "outcome": {
+    "field": "finish_vs_adp",
+    "formula": "canonical_adp_pos_rank - canonical_finish_pos_rank",
+    "rank_direction": "Higher rank numbers indicate worse seasonal rank.",
+    "positive": "Outperformed preseason ADP.",
+    "negative": "Underperformed preseason ADP.",
+    "zero": "Exact canonical rank match.",
+    "tie_treatment": "Average rank within season and position.",
+    "ranking_universe": "Complete eligible season-position population remaining after ADP and NFL outcome eligibility.",
+    "source_ranks_preserved": [
+      "source_adp_preseason_rank",
+      "source_finish_pos_rank",
+      "source_finish_vs_adp_rank"
+    ]
+  },
+  "adp_provenance": {
+    "status": "Unresolved: material uncertainty preserved.",
+    "available_pull_date": "2026-10-28",
+    "conclusion": "The field name and historical game key alone do not establish temporal provenance. The values are treated as a conditional historical proxy, not a validated preseason snapshot.",
+    "authoritative_yahoo_api_evidence": "Yahoo documents season-specific game keys and game/season resources but does not establish snapshot timestamp or freeze history in the available repository artifacts.",
+    "public_adp_page_evidence": "Yahoo exposes real-draft average-pick fields, but this is insufficient alone to prove that retrospective historical fields were frozen before the season."
+  },
+  "missing_outcomes": {
+    "rule": "Retain missing NFL outcomes as missing and exclude them only from supervised regression.",
+    "confirmed_2025_no_regular_season_stats": [
+      {"yahoo_player_id": "32695", "name": "Brandon Aiyuk", "support": "Official 2025 season ended with zero games played; torn ACL recovery and PUP/reserve status."},
+      {"yahoo_player_id": "30161", "name": "Joe Mixon", "support": "2025 season lost to a foot/NFI injury; public NFL reporting and no 2025 statistical row."}
+    ],
+    "excluded_2025_count": 2,
+    "do_not_zero_fantasy_production": true
+  },
+  "identity_alias_audit": {
+    "hollywood_brown": "Stable Yahoo ID 31857; canonicalized to Marquise Brown; matches 2023 and 2025 NFL stable-name records.",
+    "joshua_palmer": "Stable Yahoo ID 33465; canonicalized to Josh Palmer; matches 2024 and 2025 NFL records."
+  },
+  "development_population": {
+    "train_season": 2023,
+    "validation_season": 2024,
+    "train_rows": 181,
+    "validation_rows": 173,
+    "eligible_rule": "Complete canonical ADP and NFL outcome rows by eligible season-position population."
+  },
+  "feature_allowlists": {
+    "B0": [],
+    "M0": ["adp_preseason_pick", "position"],
+    "M1": ["adp_preseason_pick", "position", "log_post_count", "has_discussion"],
+    "M2": ["adp_preseason_pick", "position", "log_post_count", "has_discussion", "vader_mean", "vader_available_indicator"],
+    "M3": ["adp_preseason_pick", "position", "log_post_count", "has_discussion", "vader_mean", "vader_available_indicator", "late_preseason_post_share"],
+    "M4": ["adp_preseason_pick", "position", "log_post_count", "has_discussion", "vader_mean", "vader_available_indicator", "late_preseason_post_share", "coach_post_share", "fan_post_share"]
+  },
+  "preprocessing": {
+    "numeric": "Training-fitted median imputation and StandardScaler.",
+    "position": "Training-fitted most-frequent imputation and one-hot encoding.",
+    "missing_sentiment": "Unavailable sentiment remains missing; median indicator is separate.",
+    "retrospective_engagement": "Excluded.",
+    "identifiers_outcomes": "Excluded."
+  },
+  "model": {
+    "family": "Ridge regression",
+    "alpha_grid": [0.1, 1.0, 10.0, 100.0],
+    "development_primary_metric": "2024 validation MAE",
+    "primary_selection_rule": "Lowest 2024 MAE among M0–M3; fewer predictors break ties.",
+    "M4_status": "Exploratory and reported separately."
+  },
+  "development_selection": {
+    "B0_mae": 10.84971098265896,
+    "M0_mae": 10.155042529671032,
+    "M0_alpha": 100.0,
+    "M1_mae": 10.151954510943492,
+    "M1_alpha": 100.0,
+    "M2_mae": 10.135942495748498,
+    "M2_alpha": 100.0,
+    "M3_mae": 10.138261407399822,
+    "M3_alpha": 100.0,
+    "M4_mae": 10.114819111732405,
+    "M4_alpha": 100.0,
+    "selected_primary_model": "M2",
+    "selected_primary_alpha": 100.0
+  },
+  "holdout_rules": {
+    "season": 2025,
+    "refit_population": "Combined eligible 2023–2024.",
+    "no_feature_reselection": true,
+    "no_alpha_reselection": true,
+    "consistent_rows": "M0–M3 use the same eligible complete 2025 rows.",
+    "missing_outcome_exclusions": "Excluded and reported separately.",
+    "2025_models": "Do not modify after holdout result observation."
+  },
+  "report_outputs": [
+    "data/regression_output/regression_model_comparison.csv",
+    "data/regression_output/2025_regression_predictions.parquet",
+    "docs/figures/regression_09_10/model_comparison.png",
+    "docs/figures/regression_09_10/actual_vs_predicted.png",
+    "docs/FFB_09_10_Milestone_Handoff.md"
+  ]
+}

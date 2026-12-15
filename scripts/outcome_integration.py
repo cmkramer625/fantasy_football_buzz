@@ -206,3 +206,68 @@ def integrate_player_seasons(
     ).all():
         raise AssertionError("Expected explicit unverified ADP provenance.")
     return output
+
+
+def build_canonical_regression_outcomes(
+    integrated: pd.DataFrame,
+) -> pd.DataFrame:
+    """Add canonical within-eligible-position ranks and continuous outcome.
+
+    Ranking is recomputed inside each season-position set with complete
+    ADP and NFL outcomes. The source ranks remain available for audit.
+    """
+    frame = integrated.copy()
+    required = {
+        "season", "position", "yahoo_player_id", "adp_preseason_pick",
+        "adp_preseason_rank", "finish_pos_rank", "ppr",
+    }
+    missing = required.difference(frame.columns)
+    if missing:
+        raise KeyError(f"Missing canonical-rank columns: {sorted(missing)}")
+    frame["position"] = frame["position"].astype(str).str.upper()
+    frame["source_adp_preseason_rank"] = frame["adp_preseason_rank"]
+    frame["source_finish_pos_rank"] = frame["finish_pos_rank"]
+    frame["source_finish_vs_adp_rank"] = frame["finish_vs_adp_rank"]
+
+    complete = (
+        frame["season"].notna()
+        & frame["position"].isin(POSITIONS)
+        & frame["adp_preseason_pick"].notna()
+        & frame["adp_preseason_pick"].gt(0)
+        & frame["ppr"].notna()
+    )
+    if "nfl_player_id" in frame:
+        complete &= frame["nfl_player_id"].notna()
+        if "outcome_status" in frame:
+            complete &= frame["outcome_status"].eq("season_outcome_available")
+
+    frame["canonical_adp_pos_rank"] = float("nan")
+    frame["canonical_finish_pos_rank"] = float("nan")
+    frame["finish_vs_adp"] = float("nan")
+    frame["modeling_eligible"] = False
+    frame["exact_rank_match"] = False
+
+    for season in sorted(frame["season"].dropna().unique()):
+        season_mask = frame["season"].eq(season)
+        for position in POSITIONS:
+            mask = season_mask & frame["position"].eq(position) & complete
+            rows = frame.loc[mask]
+            if rows.empty:
+                continue
+            adp_ranks = rows["adp_preseason_pick"].rank(
+                method="average", ascending=True
+            )
+            finish_ranks = rows["ppr"].rank(
+                method="average", ascending=False
+            )
+            frame.loc[mask, "canonical_adp_pos_rank"] = adp_ranks
+            frame.loc[mask, "canonical_finish_pos_rank"] = finish_ranks
+            frame.loc[mask, "finish_vs_adp"] = adp_ranks - finish_ranks
+            frame.loc[mask, "modeling_eligible"] = True
+            frame.loc[mask, "exact_rank_match"] = (
+                frame.loc[mask, "canonical_adp_pos_rank"]
+                == frame.loc[mask, "canonical_finish_pos_rank"]
+            )
+    frame["outperform_adp"] = frame["finish_vs_adp"].gt(0)
+    frame["underperform_adp"] = frame["finish_vs_adp"].lt(0)
+    return frame

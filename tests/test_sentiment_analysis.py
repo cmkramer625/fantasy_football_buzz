@@ -162,6 +162,39 @@ class SentimentAnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_sentiment_dataset([bad], [occurrence], [])
 
+    def test_2025_support_does_not_change_default_2023_2024_behavior(self):
+        pair = {
+            "season": 2023,
+            "subreddit": "fantasyfootball",
+            "reddit_post_id": "post-1",
+            "yahoo_player_id": "1",
+            "canonical_name": "Player One",
+            "position": "WR",
+            "occurrence_count": 1,
+            "original_title": "Player One is great",
+            "original_body": "",
+        }
+        occurrence = {
+            "season": 2023,
+            "subreddit": "fantasyfootball",
+            "reddit_post_id": "post-1",
+            "yahoo_player_id": "1",
+            "location": "title",
+            "offset_start": 0,
+            "offset_end": 10,
+        }
+        posts = [{
+            "season": 2023,
+            "subreddit": "fantasyfootball",
+            "id": "post-1",
+            "created_utc": 1682899406,
+        }]
+        default_output = build_sentiment_dataset([pair], [occurrence], posts)
+        explicit_output = build_sentiment_dataset(
+            [pair], [occurrence], posts, allowed_seasons=(2023, 2024)
+        )
+        self.assertEqual(default_output, explicit_output)
+
 
 if __name__ == "__main__":
     unittest.main()

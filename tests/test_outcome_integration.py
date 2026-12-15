@@ -69,7 +69,7 @@ class OutcomeIntegrationTests(unittest.TestCase):
             "unverified_retrospective_pull",
         )
 
-    def test_missing_outcome_is_preserved_as_no_stats_sentinel(self):
+    def test_missing_outcome_is_preserved_as_no_stats_status(self):
         self.features.loc[0, "canonical_name"] = "No Outcome"
         result = integrate_player_seasons(
             self.features,
