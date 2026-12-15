@@ -13,6 +13,9 @@ from scripts.regression_analysis import (
     prepare_regression_frame,
 )
 from scripts.predictive_modeling import naive_majority_benchmark
+from scripts.reproduce_regression_results import validate_freeze
+import json
+from pathlib import Path
 
 
 class RegressionAnalysisTests(unittest.TestCase):
@@ -91,6 +94,42 @@ class RegressionAnalysisTests(unittest.TestCase):
         self.assertIn("late_preseason_post_share", MODEL_SPECS["M3"])
         self.assertIn("coach_post_share", MODEL_SPECS["M4"])
         self.assertNotIn("reporter_post_share", MODEL_SPECS["M4"])
+
+    def test_supplemental_freeze_allowlists_match_implementation(self):
+        freeze = json.loads(
+            Path("docs/Methodology_Freeze_Regression_09_10.json").read_text()
+        )
+        validate_freeze(freeze)
+
+    def test_replay_matches_authoritative_comparison(self):
+        from scripts.reproduce_regression_results import reproduce
+        replay = reproduce(Path("."))
+        authoritative = pd.read_csv(
+            "data/regression_output/regression_model_comparison.csv"
+        )
+        pd.testing.assert_frame_equal(
+            replay.reset_index(drop=True),
+            authoritative[[
+                "model", "2024_mae", "2024_rmse", "2024_r_squared",
+                "2024_n", "2024_alpha", "2025_mae", "2025_rmse",
+                "2025_r_squared", "2025_n", "2025_alpha",
+                "improvement_vs_b0", "improvement_vs_m0",
+            ]].reset_index(drop=True),
+            check_exact=False,
+            rtol=1e-10,
+            atol=1e-10,
+        )
+
+    def test_primary_selection_excludes_exploratory_m4(self):
+        from scripts.outcome_integration import build_canonical_regression_outcomes
+        from scripts.regression_analysis import evaluate_nested_regression
+        development = pd.read_parquet(
+            "data/integration_output/player_season_integrated_2023_2024.parquet"
+        )
+        canonical = build_canonical_regression_outcomes(development)
+        _, summary = evaluate_nested_regression(canonical)
+        self.assertEqual(summary["primary_model"], "M2")
+        self.assertIn(summary["primary_model"], ("M0", "M1", "M2", "M3"))
 
 
 if __name__ == "__main__":

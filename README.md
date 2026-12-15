@@ -117,3 +117,23 @@ No 2025 holdout text or NFL outcomes are loaded by these notebooks.
 - [ ] Document vectorization completed
 - [ ] Final report completed
 - [ ] Presentation completed
+
+## Frozen regression replay
+
+After setting up the project environment, replay the corrected nested Ridge
+comparison from existing integrated artifacts without rerunning raw Reddit
+processing or retuning 2025:
+
+```bash
+.venv/bin/python -m scripts.reproduce_regression_results \
+  --root . \
+  --output data/regression_output/replayed_regression_comparison.csv
+```
+
+The replay validates the supplemental freeze, M0–M3 feature allowlists,
+Ridge alpha grid, M2 primary selection, and comparison against the authoritative
+artifact. Aggregate findings and report-ready figures can be regenerated with:
+
+```bash
+.venv/bin/python -m scripts.generate_regression_report
+```

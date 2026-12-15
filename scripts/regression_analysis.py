@@ -217,7 +217,7 @@ def evaluate_nested_regression(
         )
 
     fitted_candidates = [
-        name for name in ("M0", "M1", "M2", "M3", "M4")
+        name for name in ("M0", "M1", "M2", "M3")
         if name in results
     ]
     primary_name = min(

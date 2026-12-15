@@ -3,7 +3,8 @@
   "status": "Final operational closeout manifest through Notebooks 09–10 remediation",
   "repository": "cmkramer625/fantasy_football_buzz",
   "branch": "data-exploration",
-  "head_commit": "a940237c17d1884b0e3cc5c41ce4ac5f515936e1",
+  "head_commit": "final closeout commit reported separately by git rev-parse HEAD",
+  "evidence_commit": "5914042",
   "python_version": "3.13.8",
   "kernel_display_name": "Python 3.13 (Fantasy Football)",
   "freeze_location": "data/manual_validation/player_matching_fresh_validation_v1_v3",
@@ -15,7 +16,7 @@
   "phase1_matcher_sha256": "bfa660169e437d9ef40dd1a7b14c3faef04e09744c0ab3c617902dd0e76cbb19",
   "phase3_matcher_sha256": "7da6073c9de7ab14d373750981cc4385237467f56fa8de7908b0bf95b98d3e1a",
   "notebook_sha256": "175dd67cbcd9c903ec22d9788ae2c8aabc53a9c9caed8ad3266d1a74b1120ae6",
-  "test_count": 110,
+  "test_count": 113,
   "sentiment_notebook_sha256": "055eb090476e4c38842d58eb8984092eaeb02b127fb27a0730474274ba89a642",
   "sentiment_module_sha256": "1a7fcb9a73f3c70bb8d76e48b03dace834e4b27f7b90e851e2dfbec785ff2b46",
   "sentiment_test_sha256": "9801d322a4e6fa16272f6ce98851915ea4fc0475a27e61b6ea82204bae864ab7",
@@ -174,7 +175,7 @@
       "data/holdout_output/player_season_integrated_2025.parquet"
     ],
     "test_command": ".venv/bin/python -m unittest discover -s tests -v",
-    "test_results": {"passed": 110, "failed": 0, "skipped": 0}
+    "test_results": {"passed": 113, "failed": 0, "skipped": 0}
   },
   "regression_remediation": {
     "supplemental_freeze": "docs/Methodology_Freeze_Regression_09_10.json",
@@ -202,7 +203,19 @@
     },
     "private_predictions": "data/regression_output/2025_regression_predictions.parquet",
     "aggregate_comparison": "data/regression_output/regression_model_comparison.csv",
-    "findings": "docs/FFB_09_10_Remediation_Findings.md"
+    "findings": "docs/FFB_09_10_Remediation_Findings.md",
+    "reproduction_command": ".venv/bin/python -m scripts.reproduce_regression_results --root . --output data/regression_output/replayed_regression_comparison.csv",
+    "report_generation_command": ".venv/bin/python -m scripts.generate_regression_report",
+    "aggregate_figures": [
+      "docs/figures/regression_09_10/model_comparison.png",
+      "docs/figures/regression_09_10/continuous_outcome_distribution.png",
+      "docs/figures/regression_09_10/attention_vs_outcome.png",
+      "docs/figures/regression_09_10/sentiment_vs_outcome.png",
+      "docs/figures/regression_09_10/timing_vs_outcome.png",
+      "docs/figures/regression_09_10/source_coverage.png",
+      "docs/figures/regression_09_10/actual_vs_predicted.png",
+      "docs/figures/regression_09_10/m2_standardized_coefficients.png"
+    ]
   },
   "bootstrap_replicates": 2000,
   "bootstrap_random_state": 2021,

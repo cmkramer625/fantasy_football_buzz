@@ -6,7 +6,7 @@
 
 Notebook 09 integrates frozen player-season features with ADP and NFL outcomes.
 Notebook 10 freezes the 2023–2024 methodology, evaluates 2024 once, and then
-evaluates actual 2025 holdout results once. The complete test suite passes 110
+evaluates actual 2025 holdout results once. The complete test suite passes 113
 tests.
 
 The ADP data is unverified retrospective snapshot data, because the available
@@ -114,7 +114,9 @@ After freeze, the controlled holdout processes one 2025 season:
 - Beat-ADP: 62.
 - Missed-ADP: 102.
 - No regular-season NFL stats: 2.
-- Both no-stats records remain in the population with explicit status and zero PPR.
+- Both no-stats records remain in the classification population (164)
+  with explicit status; corrected primary regression excludes them.
+- The classification rerun is historical and is not redefined by this correction.
 
 | Model | Accuracy | ROC AUC | Selected C | Nonzero coefficients |
 |---|---:|---:|---:|---:|
@@ -134,8 +136,9 @@ better or that buzz causes outcomes.
   population.
 - Reporter and Mixed source categories have zero development observations.
 - General sentiment is not player-specific hype or a speaker claim.
-- 2025 outcome integration contains two no-stats players retained explicitly
-  as no regular-season NFL stats.
+- 2025 outcome integration contains two no-stats players in the historical
+  164-row classification population. The corrected 162-row regression
+  population excludes them because `finish_vs_adp` is unavailable.
 - The 2025 holdout is a single season and is not sufficient for causal or
   stable generalization claims.
 
@@ -147,7 +150,7 @@ Full suite command:
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Final result: 110 passed, 0 failed, 0 skipped.
+Final result: 113 passed, 0 failed, 0 skipped.
 
 Notebook execution:
 
@@ -161,6 +164,41 @@ Notebook execution:
 ```
 
 Both completed with no unresolved execution errors.
+
+## J1. Reporting and reproducibility closeout
+
+Reproduce the frozen regression comparison with:
+
+```bash
+.venv/bin/python -m scripts.reproduce_regression_results \
+  --root . \
+  --output data/regression_output/replayed_regression_comparison.csv
+```
+
+The replay validates freeze allowlists, Ridge alpha grid, M2 primary selection,
+and values against `data/regression_output/regression_model_comparison.csv`.
+It loads existing integrated artifacts and does not rerun raw Reddit processing.
+
+Regenerate aggregate findings and figures with:
+
+```bash
+.venv/bin/python -m scripts.generate_regression_report
+```
+
+Report-ready outputs:
+
+- `docs/FFB_09_10_Remediation_Findings.md`
+- `docs/figures/regression_09_10/model_comparison.png`
+- `docs/figures/regression_09_10/continuous_outcome_distribution.png`
+- `docs/figures/regression_09_10/attention_vs_outcome.png`
+- `docs/figures/regression_09_10/sentiment_vs_outcome.png`
+- `docs/figures/regression_09_10/timing_vs_outcome.png`
+- `docs/figures/regression_09_10/source_coverage.png`
+- `docs/figures/regression_09_10/actual_vs_predicted.png`
+- `docs/figures/regression_09_10/m2_standardized_coefficients.png`
+- `data/regression_output/regression_model_comparison.csv`
+- `data/regression_output/2025_paired_error_uncertainty.csv`
+- `data/regression_output/source_estimability_assessment.csv`
 
 ## K. Private artifact protection
 

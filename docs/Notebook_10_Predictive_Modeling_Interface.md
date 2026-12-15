@@ -46,8 +46,10 @@ Holdout population:
 - Matched player-post records: 16,096.
 - Beat-ADP class: 62.
 - Missed-ADP class: 102.
-- No regular-season NFL stats: 2, retained with an explicit
-  `no_regular_season_nfl_stats` outcome status and zero PPR.
+- No regular-season NFL stats: 2. They remain in the historical 164-row
+  classification population with explicit status but are excluded from the
+  corrected 162-row primary regression population because their continuous
+  outcome is unavailable.
 
 | Model | Accuracy | ROC AUC | Selected C | Nonzero coefficients |
 |---|---:|---:|---:|---:|

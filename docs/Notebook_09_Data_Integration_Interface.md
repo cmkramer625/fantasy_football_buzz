@@ -17,7 +17,10 @@ For each player-season:
 - `adp_preseason_rank`: within-position rank of `da_preseason_average_pick`,
   ranked ascending with the minimum-rank method.
 - `finish_pos_rank`: within-position seasonal PPR rank from nflverse.
-- `finish_vs_adp_rank = adp_preseason_rank - finish_pos_rank`.
+- Historical source rank difference:
+  `source_finish_vs_adp_rank = source_adp_preseason_rank - source_finish_pos_rank`.
+- Canonical primary outcome:
+  `finish_vs_adp = canonical_adp_pos_rank - canonical_finish_pos_rank`.
 - `beat_adp = 1` if `finish_pos_rank < adp_preseason_rank`, otherwise `0`.
 
 No ADP position ranking or NFL outcome rank was fitted from text or outcomes

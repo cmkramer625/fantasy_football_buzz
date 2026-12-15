@@ -4,9 +4,11 @@
   "artifact_sha256": {
     "scripts/outcome_integration.py": "f4ac3ba52e62cd06db4e1ab5992971c50c65308635085722d834618f415d49a7",
     "scripts/predictive_modeling.py": "a69b4f53bea99168e893c9b3601d249ea103a3a6b6afc3527fb689191c738625",
-    "scripts/regression_analysis.py": "a16eb4c83892966ec4db173e637085da9fce909ef70801805b66423a52efc534",
-    "notebooks/09_Data_Integration.ipynb": "b229a3f4151b8162f8255ac14fb9a9f1554b7341e68fe2ac3a1e746d55955fad",
-    "notebooks/10_Predictive_Modeling.ipynb": "6c67ad745d7c35c9df5e9b1b438287a7518ee33f7093e27dcf79397b6819a946"
+    "scripts/regression_analysis.py": "242ce8c81c5035db855fe615729fe6541b73c9b8f2a99cdebb57bf1eecc6f3f1",
+    "scripts/reproduce_regression_results.py": "e6a43593d05e659465fcf2b58ddda3ffed3fee0934bdea9d37079ea818f0689c",
+    "scripts/generate_regression_report.py": "6461d78241452ea52fc6c12c183fe70458975e87323231c883e0e52562418584",
+    "notebooks/09_Data_Integration.ipynb": "ed5195a570abbbc7aabe8c7642f042f9010a8b6c61e8a796c8392d40f856b377",
+    "notebooks/10_Predictive_Modeling.ipynb": "40e78e75887858f3facae80300afa59bcd20cde0834f42b2bfd3686758be4a6a"
   },
   "status": "Supplemental primary regression freeze; freeze created before 2025 regression evaluation",
   "relationship_to_original": "Restores the original FFB 00 continuous regression authorization superseding classification as the primary analysis.",
@@ -132,5 +134,11 @@
     "docs/figures/regression_09_10/model_comparison.png",
     "docs/figures/regression_09_10/actual_vs_predicted.png",
     "docs/FFB_09_10_Milestone_Handoff.md"
-  ]
+  ],
+  "reproduction": {
+    "command": ".venv/bin/python -m scripts.reproduce_regression_results --root . --output data/regression_output/replayed_regression_comparison.csv",
+    "loads_existing_integrated_artifacts": true,
+    "does_not_rerun_raw_reddit": true,
+    "validates_freeze_allowlists_alpha_and_primary_selection": true
+  }
 }

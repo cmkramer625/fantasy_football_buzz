@@ -2,37 +2,85 @@
 
 ## Primary continuous findings
 
-The development-selected primary regression model is **M2** (ADP, log attention, discussion indicator, targeted VADER mean, and VADER availability indicator; Ridge alpha 100). On 2024 validation, M2 has MAE 10.1359, RMSE 13.4231, and R-squared 0.1792 (n=173). It improves MAE by 0.7138 (6.58%) versus B0 and 0.0191 (0.19%) versus M0.
+The development-selected primary model is **M2** (Ridge alpha 100).
+On 2024 validation M2 has MAE 10.135942, RMSE
+13.423061, R-squared 0.179163,
+and n=173.
 
-On 2025, M2 has MAE 9.0501, RMSE 11.1660, R-squared 0.1650 (n=162). It improves MAE by 0.3264 versus B0 but degrades MAE by 0.1534 versus M0. M0 remains stronger on holdout MAE and is the only fitted model to improve versus M0 in the 2025 comparison. M1 similarly degrades by 0.0523, M3 by 0.1532, and M4 by 0.2060.
+On 2025 M2 has MAE 9.050146, RMSE
+11.165976, R-squared 0.164958,
+and n=162.
+M0 remains the strongest 2025 fitted model for MAE.
 
 ## Model comparison
 
-| Model | 2024 MAE | 2024 RMSE | 2024 R2 | 2025 MAE | 2025 RMSE | 2025 R2 | 2025 improvement vs M0 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| B0 | 10.8497 | 14.8157 | 0.0000 | 9.3765 | 12.2192 | 0.0000 | -0.4798 |
-| M0 | 10.1550 | 13.5011 | 0.1696 | 8.8967 | 11.0341 | 0.1846 | 0.0000 |
-| M1 | 10.1520 | 13.4783 | 0.1724 | 8.9490 | 11.0415 | 0.1835 | -0.0523 |
-| M2 | 10.1359 | 13.4231 | 0.1792 | 9.0501 | 11.1660 | 0.1650 | -0.1534 |
-| M3 | 10.1383 | 13.4194 | 0.1796 | 9.04997 | 11.1429 | 0.1684 | -0.1532 |
-| M4 | 10.1148 | 13.4294 | 0.1784 | 9.1027 | 11.1934 | 0.1609 | -0.2060 |
+| model | 2024_mae | 2024_rmse | 2024_r_squared | 2025_mae | 2025_rmse | 2025_r_squared | 2025_n | improvement_vs_b0 | improvement_vs_m0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 | 10.849711 | 14.815727 | 0.000000 | 9.376543 | 12.219192 | 0.000000 | 162 | 0.000000 | -0.479805 |
+| M0 | 10.155043 | 13.501140 | 0.169585 | 8.896738 | 11.034085 | 0.184568 | 162 | 0.479805 | 0.000000 |
+| M1 | 10.151955 | 13.478334 | 0.172389 | 8.949044 | 11.041502 | 0.183471 | 162 | 0.427499 | -0.052306 |
+| M2 | 10.135942 | 13.423061 | 0.179163 | 9.050146 | 11.165976 | 0.164958 | 162 | 0.326397 | -0.153408 |
+| M3 | 10.138261 | 13.419378 | 0.179613 | 9.049969 | 11.142942 | 0.168399 | 162 | 0.326574 | -0.153232 |
+| M4 | 10.114819 | 13.429373 | 0.178390 | 9.102698 | 11.193395 | 0.160852 | 162 | 0.273845 | -0.205960 |
 
-## Paired holdout absolute-error differences versus M0
+M0 is the reference model; therefore M0's incremental MAE improvement versus
+M0 is exactly `0.000000`. Positive values indicate improvement over M0 and
+negative values indicate degradation.
 
-Bootstrap 95% intervals (2,000 paired resamples) for candidate minus M0 absolute error: M1 [-0.0432, 0.1458], M2 [-0.0209, 0.3466], M3 [-0.0259, 0.3448], M4 [0.0162, 0.4068]. These intervals are descriptive and not significance claims.
+## Population reconciliation
+
+| season | eligible_feature_player_seasons | complete_canonical_outcome_rows | excluded_missing_outcomes |
+| --- | --- | --- | --- |
+| 2023 | 181 | 181 | 0 |
+| 2024 | 173 | 173 | 0 |
+| 2025 | 164 | 162 | 2 |
+
+## Missing outcomes
+
+| season | yahoo_player_id | canonical_name | position | nfl_player_id | original_treatment | corrected_treatment | supporting_evidence | outcome_effect | modeling_effect | classification_effect |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2025 | 32695 | Brandon Aiyuk | WR | NO_NFL_OUTCOME | Temporary zero-production/no-stat sentinel in classification holdout integration | Retained with missing outcome and excluded from supervised regression | Official 2025 season ended with zero games played; torn ACL recovery, PUP/reserve status | No canonical finish rank or finish_vs_adp available | Excluded from 2025 regression; 162-row complete population | Excluded only from corrected regression, not rewritten in classification artifact |
+| 2025 | 30161 | Joe Mixon | RB | NO_NFL_OUTCOME | Temporary zero-production/no-stat sentinel in classification holdout integration | Retained with missing outcome and excluded from supervised regression | 2025 season lost to foot/NFI injury; no NFL 2025 statistical row | No canonical finish rank or finish_vs_adp available | Excluded from 2025 regression; 162-row complete population | Excluded only from corrected regression, not rewritten in classification artifact |
 
 ## Source estimability
 
-Reporter-specific predictors are not estimable: no development 2023 or 2024 player-seasons have classified Reporter records. Coach and Fan predictors are sparse: Coach has 19/181 2023 player-seasons and 41/173 2024; Fan has 69/181 and 73/173. Fan is supported in both seasons; Coach is supported only weakly in 2023 but is variable in 2024. M4 is reported only as exploratory.
+| season | source | player_seasons_with_posts | player_seasons_share | source_post_count_total | post_share_mean | post_share_std | player_seasons_with_vader | vader_mean_available | estimable_from_existing_labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2023 | coach | 19 | 0.10497237569060773 | 52 | 0.025372383039594812 | 0.01710710955906293 | 19 | 19 | False |
+| 2023 | fan | 69 | 0.3812154696132597 | 107 | 0.01753845641775359 | 0.010638447784404072 | 69 | 69 | True |
+| 2023 | reporter | 0 | 0.0 | 0 |  |  | 0 | 0 | False |
+| 2024 | coach | 41 | 0.23699421965317918 | 55 | 0.018507311217063862 | 0.012032993500230274 | 41 | 41 | True |
+| 2024 | fan | 73 | 0.42196531791907516 | 109 | 0.022957877932611823 | 0.018196228688779202 | 73 | 73 | True |
+| 2024 | reporter | 0 | 0.0 | 0 |  |  | 0 | 0 | False |
+
+Reporter-specific predictors are not estimable from the existing development
+labels because there are no classified Reporter records in 2023 or 2024.
 
 ## Secondary classification
 
-Naive 2024 majority benchmark (class 0) predicts 58.96% accuracy and 0.500 balanced accuracy. The existing ADP-only and text-plus-ADP classifications also predict 58.96% accuracy and 0.500 balanced accuracy, so neither demonstrates accuracy improvement. In 2025, the naive majority benchmark predicts 62.20% accuracy and 0.500 balanced accuracy. ADP-only matches 62.20% accuracy; text-plus-ADP has 60.37% accuracy and 0.4948 balanced accuracy. Exact rank matches are not counted as positive under the strict binary beat-ADP definition.
+| model | phase | accuracy | balanced_accuracy | roc_auc | majority_class | majority_prevalence | n |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Naive majority | 2024 validation | 0.5895953757225434 | 0.5 |  | 0.0 | 0.6243093922651933 | 173 |
+| ADP-only | 2024 validation | 0.5895953757225434 | 0.5 | 0.6055647611157139 |  |  | 173 |
+| Text plus ADP | 2024 validation | 0.5895953757225434 | 0.5 | 0.6055647611157139 |  |  | 173 |
+| Naive majority | 2025 holdout | 0.6219512195121951 | 0.5 |  | 0.0 | 0.6219512195121951 | 164 |
+| ADP-only | 2025 holdout | 0.6219512195121951 | 0.5 | 0.568785578747628 |  |  | 164 |
+| Text plus ADP | 2025 holdout | 0.603658536585366 | 0.4947817836812144 | 0.577482605945604 |  |  | 164 |
 
-## Missing outcomes and ADP provenance
+## Outcome direction
 
-Aiyuk and Mixon are excluded from 2025 supervised regression because 2025 regular-season outcomes are unavailable; public evidence indicates season-long nonparticipation/injury rather than identity mismatch. The Yahoo ADP data is a conditional, unverified historical proxy because retrieval was retrospective and exact historical snapshot provenance cannot be established from the repository or authoritative API documentation inspected. Results should not be described as validated preseason predictive evidence.
+All continuous-outcome figures use:
 
-## Academic findings
+`finish_vs_adp = canonical_adp_pos_rank - canonical_finish_pos_rank`
 
-Development evidence is inconclusive on incremental attention and sentiment. M2 is slightly strongest under 2024 MAE, but M0 is stronger on the actual 2025 continuous holdout. No fitted text model shows a clear positive final-season MAE improvement; M4 worsens error. Attention, sentiment, timing and source findings are predictive associations and do not establish causation.
+Positive means outperformed preseason ADP; negative means underperformed
+preseason ADP; zero is an exact canonical rank match.
+
+## ADP and academic interpretation
+
+Yahoo ADP was retrieved on 2026-10-28. Season-specific Yahoo game keys establish
+season alignment, but exact historical preseason snapshot provenance could not
+be established. Results are conditional on the historical ADP proxy. Text
+features and source findings remain predictive associations, not causal effects.
+
+No 2025 distribution or outcome was used to reselect M2 or its Ridge alpha.
