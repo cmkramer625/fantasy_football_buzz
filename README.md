@@ -78,7 +78,7 @@ whether it originates from coaches, reporters, or fans?
 - [ ] Data collection completed
 - [ ] Exploratory data analysis completed
 - [ ] Text preprocessing completed
-- [ ] Sentiment analysis completed
+- [x] Sentiment analysis completed
 - [ ] Document vectorization completed
 - [ ] Predictive modeling completed
 - [ ] Final report completed

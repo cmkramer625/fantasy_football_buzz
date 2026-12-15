@@ -1,6 +1,6 @@
 {
   "artifact_version": 1,
-  "status": "Final operational closeout manifest",
+  "status": "Final operational closeout manifest through Notebook 06",
   "repository": "cmkramer625/fantasy_football_buzz",
   "branch": "data-exploration",
   "head_commit": "3b26442d545025eeeea734bfe9bd08fe8e531f0f",
@@ -15,7 +15,20 @@
   "phase1_matcher_sha256": "bfa660169e437d9ef40dd1a7b14c3faef04e09744c0ab3c617902dd0e76cbb19",
   "phase3_matcher_sha256": "7da6073c9de7ab14d373750981cc4385237467f56fa8de7908b0bf95b98d3e1a",
   "notebook_sha256": "175dd67cbcd9c903ec22d9788ae2c8aabc53a9c9caed8ad3266d1a74b1120ae6",
-  "test_count": 57,
+  "test_count": 66,
+  "sentiment_notebook_sha256": "16afdad810a648d0c2ff8b34c71343221d94b787adc61aca6c97eebbb83722be",
+  "sentiment_module_sha256": "c3904b2cffd0deabf592f1b36fd6011d0390970e641b2967430a68d4df5679c9",
+  "sentiment_test_sha256": "91ee28e92ca4d6fdfcbea2675a5eb44bb7d5eb85ab6f63f934b7cacc5baee7c9",
+  "sentiment_population": {
+    "development_seasons": [2023, 2024],
+    "reddit_posts": 47366,
+    "matched_posts": 11692,
+    "player_post_pairs": 28557,
+    "accepted_occurrences": 33089,
+    "targeted_sentiment_available": 18940,
+    "targeted_sentiment_unavailable": 9617,
+    "diagnostic_records": 40
+  },
   "bootstrap_replicates": 2000,
   "bootstrap_random_state": 2021,
   "production_equivalence": {
@@ -38,7 +51,6 @@
     "NFL outcomes",
     "matcher tuning against fresh results",
     "commit",
-    "push",
-    "sentiment implementation"
+    "push"
   ]
 }
